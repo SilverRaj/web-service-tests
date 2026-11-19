@@ -40,7 +40,7 @@
       <name>Authorization</name>
       <type>Main</type>
       <value>Bearer ${GlobalVariable.bearerTokenCUAT}</value>
-      <webElementGuid>2395d62f-c477-4c29-b542-327106b62080</webElementGuid>
+      <webElementGuid>963407a0-0145-42da-9ce9-dd4956d669fd</webElementGuid>
    </httpHeaderProperties>
    <katalonVersion>11.7.0</katalonVersion>
    <maxResponseSize>0</maxResponseSize>

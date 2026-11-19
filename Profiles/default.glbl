@@ -5,18 +5,59 @@
    <tag></tag>
    <defaultProfile>true</defaultProfile>
    <GlobalVariableEntity>
-      <description></description>
-      <initValue>'https://sample-web-service-aut.herokuapp.com'</initValue>
-      <name>baseUrl</name>
+      <description>CUAT application URL sent to CAS as hostUrl</description>
+      <initValue>'crdemo.hba.uat.cgt.us'</initValue>
+      <name>casHostUrlCUAT</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>CUAT CAS username</description>
+      <initValue>'pa_automation'</initValue>
+      <name>casUsernameCUAT</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>CUAT CAS password. Protect this value in the profile UI.</description>
+      <initValue>''</initValue>
+      <name>casPasswordCUAT</name>
+      <protected>true</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Created once per suite by tokenGeneration, then reused by the other CUAT cases. Leave this blank.</description>
+      <initValue>''</initValue>
+      <name>bearerTokenCUAT</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
    </GlobalVariableEntity>
    <GlobalVariableEntity>
       <description></description>
-      <initValue>200</initValue>
-      <name>successCode</name>
+      <initValue>''</initValue>
+      <name>bearerTokenQC</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
    </GlobalVariableEntity>
    <GlobalVariableEntity>
       <description></description>
-      <initValue>0</initValue>
-      <name>globalId</name>
+      <initValue>'crdemo.hba.qc.cgt.us'</initValue>
+      <name>casHostUrlQC</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description></description>
+      <initValue>'pa_automation'</initValue>
+      <name>casUsernameQC</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description></description>
+      <initValue>''</initValue>
+      <name>casPasswordQC</name>
+      <protected>true</protected>
+      <valueType>STRING</valueType>
    </GlobalVariableEntity>
 </GlobalVariableEntities>
