@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>tokenGeneration</name>
+   <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>Agraj Shrestha</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>43ab1065-a4f7-485c-b9c5-82ae3b73f08e</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>e841da55-71ae-47fc-a3ae-59d63b22e398</testCaseGuid>
+</TestCaseEntity>
