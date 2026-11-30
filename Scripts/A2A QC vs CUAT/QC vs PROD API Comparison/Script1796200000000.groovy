@@ -28,11 +28,23 @@ import internal.GlobalVariable as GlobalVariable
  *   CUAT_URL     optional  overrides the default CUAT URL for this row
  *   any other column       a value that can be fed into the body
  *
- * Feeding a value in from Excel, two ways:
- *   "comparisonFrom": "{{DATE}}"            uses the column named comparisonFrom (the JSON field name)
- *   "comparisonFrom": "{{comparisonFrom}}"  uses the column named inside the braces
- * {{DATE}} is only a marker. Add a column named after the field (comparisonFrom, comparisonTo,
- * phiCSDate, ...) and the same {{DATE}} marker works for every field. No script change is needed.
+ * Feeding values in from Excel. Add a column named exactly like the JSON field (case, spaces and
+ * underscores are ignored, so "clientId", "Client Id" and "client_id" all match). Two ways to use it:
+ *
+ *   1. Automatic. If the body has a top-level field with the same name as a column and the cell is
+ *      not empty, the cell value replaces the value in the body. Empty cell = the body value is kept.
+ *        columns: clientId, clientName, dataView, fieldType, max, phiRuleId, fiRuleId, phiCSDate, ...
+ *      The original type is kept: "max": "50000" stays text, "pageSize": 100 stays a number,
+ *      a list field such as "eligibilityType": [..] takes a comma separated cell (medical,vision).
+ *
+ *   2. Placeholder. For any field, at any depth:
+ *        "comparisonFrom": "{{DATE}}"            uses the column named comparisonFrom (the field name)
+ *        "comparisonFrom": "{{comparisonFrom}}"  uses the column named inside the braces
+ *      {{DATE}} is only a marker. With a placeholder the cell must not be empty.
+ *
+ * When clientName comes from Excel, the clientName in the default QC and CUAT URLs follows it.
+ * (The login token belongs to one client, so another client needs matching access.)
+ * No script change is needed to add a new field.
  *
  * For every row: the same body is sent to QC and to CUAT, the two response bodies are kept in
  * variables, compared, and the row passes only when both return 200 and the bodies match.
@@ -116,8 +128,8 @@ for (int row = 1; row <= rowCount; row++) {
         String bodyJson = fillBody(rawBody, data, row, placeholderColumns)
         KeywordUtil.logInfo("[$tcId] Request body:\n$bodyJson")
 
-        String urlQC = cell(data, 'QC_URL', row) ?: DEFAULT_QC_URL
-        String urlCUAT = cell(data, 'CUAT_URL', row) ?: DEFAULT_CUAT_URL
+        String urlQC = cell(data, 'QC_URL', row) ?: withClientName(DEFAULT_QC_URL, bodyJson)
+        String urlCUAT = cell(data, 'CUAT_URL', row) ?: withClientName(DEFAULT_CUAT_URL, bodyJson)
 
         // 3. Same body to both environments.
         def responseQC = sendWithRetry("[$tcId] QC", buildRequest(urlQC, tokenQC, bodyJson))
@@ -220,10 +232,71 @@ String fillBody(String rawBody, def data, int row, List<String> columns) {
     }
     List<String> missing = []
     def filled = fillNode(parsed, null, data, row, columns, missing)
+
+    // Top-level fields: a column with the same name replaces the value in the body (when the cell is not empty).
+    if ((parsed instanceof Map) && (filled instanceof Map)) {
+        new ArrayList(filled.keySet()).each { key ->
+            def rawValue = parsed[key]
+            boolean isPlaceholder = (rawValue instanceof String) && rawValue.contains('{{')
+            String column = findColumn(key.toString(), columns)
+            def current = filled[key]
+            if ((column != null) && !isPlaceholder && isFeedable(current)) {
+                String value = cell(data, column, row)
+                if (value != null) {
+                    try {
+                        filled[key] = coerceCell(value, current)
+                    } catch (Exception e) {
+                        missing << "\"$key\": column '$column' value '$value' does not fit: ${e.getMessage()}"
+                    }
+                }
+            }
+        }
+    }
+
     if (missing) {
         throw new IllegalArgumentException('Could not fill:\n    ' + missing.unique().join('\n    '))
     }
     return JsonOutput.prettyPrint(JsonOutput.toJson(filled))
+}
+
+// Fields that a single Excel cell can replace: a text, number or true/false value, or a list of those.
+boolean isFeedable(def value) {
+    if (value instanceof Map) {
+        return false
+    }
+    if (value instanceof List) {
+        return value.every { !(it instanceof Map) && !(it instanceof List) }
+    }
+    return true
+}
+
+// Converts the Excel cell text to the same type as the value it replaces.
+def coerceCell(String cellValue, def original) {
+    if (original instanceof Boolean) {
+        return cellValue.toLowerCase() in ['true', 'y', 'yes', '1']
+    }
+    if (original instanceof Number) {
+        BigDecimal number = new BigDecimal(cellValue)
+        if ((original instanceof Integer) || (original instanceof Long) || (original instanceof BigInteger)) {
+            return number.intValueExact()
+        }
+        return number
+    }
+    if (original instanceof List) {
+        return cellValue.split(',').collect { it.trim() }.findAll { it }
+    }
+    return cellValue
+}
+
+// Makes the clientName in the URL follow the clientName that is in the request body.
+String withClientName(String url, String bodyJson) {
+    def json = parseJson(bodyJson)
+    def name = (json instanceof Map) ? json.clientName : null
+    if (!(name instanceof String) || !name) {
+        return url
+    }
+    String encoded = java.net.URLEncoder.encode(name, 'UTF-8')
+    return url.replaceFirst(/([?&])clientName=[^&]*/) { all, separator -> "${separator}clientName=${encoded}".toString() }
 }
 
 def fillNode(def node, String key, def data, int row, List<String> columns, List<String> missing) {
@@ -291,8 +364,14 @@ String resolveColumn(String token, String key, List<String> columns) {
     return (key == null) ? null : findColumn(key, columns)
 }
 
+// Matches a column to a name ignoring case, spaces, underscores and dashes.
 String findColumn(String name, List<String> columns) {
-    return columns.find { it.equalsIgnoreCase(name) }
+    String wanted = normalizeName(name)
+    return columns.find { normalizeName(it) == wanted }
+}
+
+String normalizeName(String name) {
+    return (name ?: '').toLowerCase().replaceAll('[^a-z0-9]', '')
 }
 
 def buildRequest(String url, String token, String bodyJson) {
