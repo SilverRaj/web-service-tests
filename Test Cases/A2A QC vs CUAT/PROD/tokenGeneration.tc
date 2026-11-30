@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Logs in to Production CAS once per execution and stores the JWT on bearerTokenPROD.</description>
+   <name>tokenGeneration</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>b7c3f1a2-4d5e-4a86-9c10-3e8f2a7d6b19</testCaseGuid>
+</TestCaseEntity>
