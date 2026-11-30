@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Data-driven API comparison. Every enabled row of Data Files/APIComparison is sent to QC and CUAT and the response bodies are compared.</description>
+   <name>QC vs PROD API Comparison</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>4a8d1f63-7c2e-49b5-a3d0-1e6b9f2c7d45</testCaseGuid>
+</TestCaseEntity>
