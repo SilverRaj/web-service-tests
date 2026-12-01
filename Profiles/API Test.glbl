@@ -60,4 +60,32 @@
       <protected>true</protected>
       <valueType>STRING</valueType>
    </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Production application URL sent to CAS as hostUrl. Confirm this value.</description>
+      <initValue>'crdemo.hba.cgt.us'</initValue>
+      <name>casHostUrlPROD</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Production CAS username</description>
+      <initValue>'pa_automation'</initValue>
+      <name>casUsernamePROD</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Production CAS password. Protect this value in the profile UI.</description>
+      <initValue>''</initValue>
+      <name>casPasswordPROD</name>
+      <protected>true</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Created once per run by the PROD tokenGeneration, then reused. Leave this blank.</description>
+      <initValue>''</initValue>
+      <name>bearerTokenPROD</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
 </GlobalVariableEntities>
